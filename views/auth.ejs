@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= mode === 'register' ? 'Create account' : 'Sign in' %></title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</head>
+<body class="auth">
+  <main class="auth-card">
+    <h1><%= mode === 'register' ? 'Create your account' : 'Sign in to Chat' %></h1>
+    <p class="notice" role="alert" <%= message ? '' : 'hidden' %>><%= message %></p>
+
+    <form id="phone-step" class="stack" novalidate>
+      <p class="muted">We’ll text you a code. New numbers can create an account.</p>
+      <label>Phone number
+        <input name="phone" type="tel" autocomplete="tel" placeholder="+20 100 123 4567" required>
+      </label>
+      <button class="primary">Send code</button>
+    </form>
+
+    <form id="code-step" class="stack" hidden novalidate>
+      <p class="muted">Enter the 6-digit code sent to <strong id="sent-to"></strong></p>
+      <label>Verification code
+        <input name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </label>
+      <button class="primary">Verify</button>
+      <button type="button" class="link" id="resend">Resend code</button>
+      <button type="button" class="link" id="change-number">Change number</button>
+    </form>
+
+    <form id="profile-step" class="stack" hidden novalidate>
+      <p class="muted">Your number is verified. How should people see you?</p>
+      <label>Name <input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Profile photo (optional) <input name="image" type="file" accept="image/*"></label>
+      <button class="primary">Create account</button>
+    </form>
+
+    <details id="email-option" <%= message ? 'open' : '' %>>
+      <summary><%= mode === 'register' ? 'Register with email instead' : 'Sign in with email instead' %></summary>
+      <% if (mode === 'register') { %>
+        <form action="/signup" method="post" enctype="multipart/form-data" class="stack">
+          <label>Name <input name="name" required maxlength="80"></label>
+          <label>Email <input name="email" type="email" required></label>
+          <label>Password <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+          <label>Phone <input name="phone" type="tel" required></label>
+          <label>Profile photo <input name="image" type="file" accept="image/*" required></label>
+          <button class="secondary">Register</button>
+        </form>
+      <% } else { %>
+        <form action="/sign_in" method="post" class="stack">
+          <label>Email <input name="email" type="email" autocomplete="username" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="secondary">Sign in</button>
+        </form>
+      <% } %>
+    </details>
+
+    <p class="muted">
+      <% if (mode === 'register') { %><a href="/login">I already have an account</a>
+      <% } else { %><a href="/registration">Create an account</a><% } %>
+    </p>
+  </main>
+</body>
+</html>

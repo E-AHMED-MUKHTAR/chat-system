@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Chat</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/vendor/libphonenumber.js" defer></script>
+  <script type="module" src="/js/app/main.js"></script>
+</head>
+<body>
+  <div id="app" data-view="list">
+    <nav class="rail" aria-label="Main">
+      <button data-tab="chats" aria-current="page"><span aria-hidden="true">💬</span>Chats</button>
+      <button data-tab="contacts"><span aria-hidden="true">👥</span>Contacts</button>
+      <button data-tab="search"><span aria-hidden="true">🔍</span>Search</button>
+      <button data-tab="settings"><span aria-hidden="true">⚙️</span>Settings</button>
+    </nav>
+    <aside class="sidebar">
+      <header class="bar"><h1 id="side-title">Chats</h1></header>
+      <p class="banner" id="connection" role="status" hidden>Reconnecting…</p>
+      <div id="side-body" class="scroll"></div>
+    </aside>
+    <main class="chat" id="chat"></main>
+    <aside class="info" id="info" aria-label="Contact details" hidden></aside>
+  </div>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+module.exports = Object.freeze({
+  OTP: { LENGTH: 6, TTL_MS: 5 * 60e3, RESEND_COOLDOWN_MS: 60e3, WINDOW_MS: 60 * 60e3, MAX_SENDS: 5, MAX_ATTEMPTS: 5 },
+  PENDING_PHONE_TTL_MS: 10 * 60e3,
+  SESSION_TTL_MS: 7 * 24 * 60 * 60e3,
+  PAGE_SIZE: 30,
+  MAX_PAGE_SIZE: 100,
+  MAX_MESSAGE_LENGTH: 4000,
+  MAX_ATTACHMENT_BYTES: 10 * 1024 * 1024,
+  MAX_AVATAR_BYTES: 5 * 1024 * 1024,
+  REACTIONS: ['👍', '❤️', '😂', '😮', '😢', '🙏'],
+  SOCKET_NAMESPACE: '/user-namespace',
+});
