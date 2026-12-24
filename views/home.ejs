@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<%- include("./partials/head.ejs")%>
+
+	<div class="dashboard">
+
+		<%- include("./partials/header.ejs") %>
+
+
+			<body>
+				<main class="content-wrap">
+					<header class="content-head">
+						<!--  -->
+					</header>
+					<div class="usres_list">
+					<section class="person-boxes">
+
+						<% if (users.length> 0 ) { for (let index = 0; index < users.length; index++) { %>
+
+
+								<div class="person-box" data-id="<%= users[index]['_id'] %>" data-name="<%= users[index]['name'] %>">
+									
+									<div class="box-avatar">
+
+										<img class="image" src="<%= 'http://localhost:1000/'+users[index]['image']%>" alt="image">
+									</div>
+
+									<div class="box-bio">
+										<h2 class="bio-name">
+											<%= users[index]['name']  %>
+											
+										</h2>
+										<% if (users[index]['is_online']==true) { %>
+											<p data-linkId="<%= users[index]['_id']%> "
+												id="<%= users[index]['_id']%>-status"> online </p>
+											<% } else{ %>
+												<p data-linkId="<%= users[index]['_id']%>"
+													id="<%= users[index]['_id']%>-status"> offline </p>
+												<% } %>
+									</div>
+									<button class="start-head">
+										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+											viewBox="0 0 24 24">
+											<path
+												d="M12 3C6.486 3 2 6.364 2 10.5c0 2.742 1.982 5.354 5 6.678V21a.999.999 0 0 0 1.707.707l3.714-3.714C17.74 17.827 22 14.529 22 10.5 22 6.364 17.514 3 12 3zm0 13a.996.996 0 0 0-.707.293L9 18.586V16.5a1 1 0 0 0-.663-.941C5.743 14.629 4 12.596 4 10.5 4 7.468 7.589 5 12 5s8 2.468 8 5.5-3.589 5.5-8 5.5z" />
+										</svg>
+									</button>
+
+								</div>
+
+
+
+								<% } } %>
+					</section>
+				</div>
+					<section>
+						<div class="chat-section">
+
+							<div class="container">
+								<div class="header">
+									<span class="close close-box">&times;</span>
+									<h2>Messages</h2>
+									<h3 class="Messager" ></h3>
+									
+								</div>
+		
+		
+								<div class="chat-box chat-section"  id="chatContainer" >
+									<div id="chat-container">
+		
+		
+		
+									</div>
+									
+		
+								</div>
+								<form action="" id="chat-form">
+									<div class="enter-message">
+										<input type="text" placeholder="Enter your message.." id="message" name="message">
+										<button type="submit" value="send message"> send</button>
+									</div>
+								</form>
+							</div>
+						</div>
+					</section>
+				</main>
+
+
+		
+				
+			</div>
+	
+	
+	</div>
+	<script>
+        var useruse= '<%= user.name%>'
+		var sender_id = '<%= user._id %>'
+		var receiver_id;
+		var socket = io('/user-namespace', {
+			auth: {
+				token: '<%= user._id %>'
+			}
+		});
+
+		//  const user_id =document.getElementsByClassName('-status').getAttribute("data-linkId")
+
+
+		socket.on('getOnlineUser', (data) => {
+			$('#' + data.user_id + '-status').text("Online");
+
+			$('#' + data.user_id + '-status').removeClass("offline-status");
+
+			$('#' + data.user_id + '-status').addClass("online-status");
+
+
+			// user_id.innerHTML="Online";
+			// user_id.classList.remove("offline-status");
+			// user_id.classList.add("online-status");
+
+		})
+
+		socket.on('getOfflineUser', (data) => {
+			$('#' + data.user_id + '-status').text("Offline");
+			$('#' + data.user_id + '-status').removeClass("online-status");
+			$('#' + data.user_id + '-status').addClass("offline-status");
+
+			// user_status.innerHTML="Offline";
+			// user_status.classList.remove("online-status");
+			// user_status.classList.add("offline-status");		
+		})
+		$(document).ready(function () {
+				$('.person-box').click(function () {
+					var userId = $(this).attr('data-id')
+					var username = $(this).attr('data-name')
+					distancename = username ; 
+					receiver_id = userId;
+					console.log(userId);
+
+					$('.start-head').hide();
+					$('.chat-section').show();
+					$('.Messager').text(distancename);	// 
+					socket.emit('existsChat' , {sender_id:sender_id , receiver_id:receiver_id})
+				})
+			})
+		$(document).ready(function () {
+				$('.close-box').click(function () {
+					
+
+					$('.start-head').show();
+					$('.chat-section').hide();
+
+					socket.emit('existsChat' , {sender_id:sender_id , receiver_id:receiver_id})
+				})
+			})
+
+
+		$('#chat-form').submit(function (event) {
+			event.preventDefault();
+
+			var message = $('#message').val()
+			console.log(message);
+
+			$.ajax({
+				url: '/save-chat',
+				type: 'POST',
+				data: { sender_id: sender_id, receiver_id: receiver_id, message: message },
+				success: function (response) {
+					if (response.success) {
+						console.log(response);
+						$('#message').val('');
+						let chat = response.data.message
+						// let userdecryptionMessage = Buffer.from( chat , 'base64').toString('utf8')
+						let html = `
+			<div class="message-box right-img">
+					<div class="message right current-user-chat">
+						<span>
+							<%= user.name %>
+						</span>
+						<p>`+ chat + `</p>
+					</div>
+				</div>
+				`;
+						$('#chat-container').append(html)
+						socket.emit('newChat', response.data)
+						scrollChat();
+					} else {
+						alert(data.msg)
+					}
+				}
+			});
+
+
+		});
+		
+		socket.on('loadNewChat', function (data) {
+			
+			if (sender_id==data.receiver_id && receiver_id == data.sender_id) {
+				// const distancedecryptionMessage = Buffer.from( data.message, 'base64').toString('utf8')
+				let html = `
+	<div class="message-box lift-img">
+					<div class="message lift distance-user-chat">
+						<span>
+					      `+distancename+`
+						</span>
+						<p>`+ data.message + `</p>
+					</div>
+				</div>
+				`;
+			$('#chat-container').append(html);
+
+			}
+			scrollChat()
+		});
+
+
+//  old chat 
+socket.on('loadChats' , function(data)  {
+	$("#chat-container").html('');
+
+	var chats =data.chats ; 
+	let html = '';
+
+	for (let i = 0; i < chats.length; i++) {
+		let addClass="";
+		let addName="";
+		if (chats[i]['sender_id'] == sender_id) {
+			addClass='message right current-user-chat'
+			addName= useruse ; 
+			
+		} else {
+			addClass='message lift distance-user-chat';
+			addName =distancename ;
+		}
+	
+
+		html +=`
+		<div class="`+addClass+`">
+						<span>
+					     `+addName+`
+						</span>
+						<p>`+chats[i]['message']+`</p>
+					</div>
+		`;
+	}
+	$("#chatContainer").append(html);
+	scrollChat()
+});
+
+function scrollChat(){
+				$('#chatContainer').animate({
+                 scrollTop:$('#chatContainer').offset().top+$('#chatContainer')[0].scrollHeight
+				},0);
+			}
+
+
+	</script>
+
+
+
+	</body>
+
+</html>
